@@ -31,7 +31,17 @@
 const bgRandom = Math.floor(Math.random() * 10 + 1);
 ```
 
+### 友链
 
+可以在 `src/assets/friendLinks.json` 中添加你的友链！
 
+具体食用方法：
+
+```json
+"name": "你的名字",
+"link": "你的链接",
+"description": "你的简介",
+"avatar": "你的头像图片链接"
+```
 
 

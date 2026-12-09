@@ -4,11 +4,22 @@
       <Icon size="20">
         <Link />
       </Icon>
-      <span class="title">网站列表</span>
+      <button class="title" :class="{ active: activeTab === 'sites' }" @click="activeTab = 'sites'">
+        网站列表
+      </button>
+      <span class="divider">/</span>
+      <button
+        class="title"
+        :class="{ active: activeTab === 'friends' }"
+        @click="activeTab = 'friends'"
+      >
+        友情链接
+      </button>
     </div>
     <!-- 网站列表 -->
     <Swiper
-      v-if="siteLinks[0]"
+      v-if="activeTab === 'sites' && siteLinks[0]"
+      key="sites"
       :modules="modules"
       :slides-per-view="1"
       :space-between="40"
@@ -42,12 +53,51 @@
       </SwiperSlide>
       <div class="swiper-pagination" />
     </Swiper>
+    <!-- 友情链接，名单在 src/assets/friendLinks.json -->
+    <Swiper
+      v-if="activeTab === 'friends'"
+      key="friends"
+      :modules="modules"
+      :slides-per-view="1"
+      :space-between="40"
+      :pagination="{
+        el: '.swiper-pagination-friends',
+        clickable: true,
+        bulletElement: 'div',
+      }"
+      :mousewheel="true"
+    >
+      <SwiperSlide v-for="page in friendLinksList" :key="page[0]?.link">
+        <el-row class="link-all" :gutter="20">
+          <el-col v-for="(item, index) in page" :span="8" :key="item.link">
+            <div
+              class="item cards friend-item"
+              :style="index < 3 ? 'margin-bottom: 20px' : null"
+              :title="item.description || item.name"
+              @click="jumpLink(item)"
+            >
+              <img
+                v-if="item.avatar"
+                class="avatar"
+                :src="item.avatar"
+                alt=""
+                loading="lazy"
+                @error="(e) => (e.target.style.display = 'none')"
+              />
+              <span class="name text-hidden">{{ item.name }}</span>
+              <span v-if="item.description" class="desc text-hidden">{{ item.description }}</span>
+            </div>
+          </el-col>
+        </el-row>
+      </SwiperSlide>
+      <div class="swiper-pagination swiper-pagination-friends" />
+    </Swiper>
   </div>
 </template>
 
 <script setup>
 import { Icon } from "@vicons/utils";
-import { computed, onMounted } from 'vue';
+import { computed, ref } from 'vue';
 // 可前往 https://www.xicons.org 自行挑选并在此处引入
 import { Link, Blog, Server, CompactDisc, Cloud, Compass, Toolbox, Fire, LaptopCode, Discord, Spotify, Instagram, Youtube, MailBulk } from "@vicons/fa"; // 注意使用正确的类别
 import { mainStore } from "@/store";
@@ -58,9 +108,20 @@ import 'swiper/css/pagination';
 // Import required modules
 import { Pagination, Mousewheel } from 'swiper/modules';
 import siteLinks from "@/assets/siteLinks.json";
+import friendLinks from "@/assets/friendLinks.json";
 
 const store = mainStore();
 const modules = [Pagination, Mousewheel];
+const activeTab = ref("sites");
+
+// 计算友情链接
+const friendLinksList = computed(() => {
+  const result = [];
+  for (let i = 0; i < friendLinks.length; i += 6) {
+    result.push(friendLinks.slice(i, i + 6));
+  }
+  return result;
+});
 
 // 计算网站链接
 const siteLinksList = computed(() => {
@@ -98,9 +159,6 @@ const jumpLink = (data) => {
   }
 };
 
-onMounted(() => {
-  console.log(siteLinks);
-});
 </script>
 
 <style lang="scss" scoped>
@@ -117,8 +175,24 @@ onMounted(() => {
     animation: fade 0.5s;
     .title {
       margin-left: 8px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
       font-size: 1.15rem;
       text-shadow: 0 0 5px #00000050;
+      cursor: pointer;
+      opacity: 0.55;
+      transition: opacity 0.3s;
+      &.active,
+      &:hover {
+        opacity: 1;
+      }
+    }
+    .divider {
+      margin-left: 8px;
+      opacity: 0.55;
     }
   }
   .swiper {
@@ -169,6 +243,27 @@ onMounted(() => {
       .name {
         font-size: 1.1rem;
         margin-left: 8px;
+      }
+      &.friend-item {
+        flex-direction: column;
+        gap: 4px;
+        text-align: center;
+        .avatar {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          object-fit: cover;
+        }
+        .name {
+          margin-left: 0;
+          max-width: 100%;
+          font-size: 1rem;
+        }
+        .desc {
+          max-width: 100%;
+          font-size: 0.8rem;
+          opacity: 0.7;
+        }
       }
       @media (min-width: 720px) and (max-width: 820px) {
         .name {
